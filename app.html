@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="app-build" content="2" data-app-build="2">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142c49">
+<title>צ׳קליסט הפרויקט</title>
+<style>
+:root{--bg:#f1f5f9;--paper:#fff;--ink:#142438;--muted:#607187;--line:#dbe4ed;--soft:#f6f9fc;--blue:#245eaa;--blueSoft:#e8f0fc;--green:#16805e;--greenSoft:#e1f3eb;--red:#a33136;--redSoft:#fce8e7;--purple:#674c91;--purpleSoft:#f0ebf9;--amber:#93600a;--amberSoft:#fdf2dc;--head:#142c49;--shadow:0 1px 2px rgba(20,36,56,.06),0 4px 14px rgba(20,36,56,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1620;--paper:#17222f;--ink:#e6edf5;--muted:#93a3b6;--line:#2a3746;--soft:#1c2937;--blue:#6aa1ea;--blueSoft:#1d3350;--green:#3cbf8e;--greenSoft:#163a2e;--red:#f07b80;--redSoft:#3e2023;--purple:#b9a2e3;--purpleSoft:#2f2643;--amber:#e8b55a;--amberSoft:#3a2e15;--head:#101d2e;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--head);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 16px}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow h1{font-size:19px;margin:0;flex:1;line-height:1.3}
+.sub{font-size:12.5px;color:#b8cbe1;margin-top:2px}
+.iconbtn{border:0;background:rgba(255,255,255,.12);color:#fff;width:40px;height:40px;border-radius:12px;font-size:19px;display:grid;place-items:center;cursor:pointer;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:rgba(255,255,255,.09);border-radius:12px;padding:9px 10px;cursor:pointer;border:0;color:#fff;text-align:start}
+.stat strong{display:block;font-size:21px;line-height:1.15}
+.stat span{font-size:11.5px;color:#c4d4e6}
+.stat.bad strong{color:#ff9fa3}
+.htrack{height:7px;background:rgba(255,255,255,.15);border-radius:9px;overflow:hidden;margin-top:12px}
+.htrack .fill{background:#4fd1a0}
+main{max-width:760px;margin:auto;padding:0 12px}
+.tabs{display:flex;gap:6px;background:var(--paper);border-radius:14px;padding:4px;margin:12px 0 10px;box-shadow:var(--shadow);position:sticky;top:6px;z-index:5}
+.tabs button{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--blue);color:#fff}
+.tools{display:flex;gap:8px;margin-bottom:10px}
+.tools input,.tools select{border:1px solid var(--line);background:var(--paper);border-radius:11px;padding:9px 11px;min-width:0}
+.tools input{flex:1}
+.track{height:7px;background:var(--line);border-radius:9px;overflow:hidden}
+.fill{height:100%;background:var(--green);border-radius:9px;transition:width .25s}
+.section-title{font-size:13px;font-weight:700;color:var(--muted);margin:16px 4px 6px;display:flex;justify-content:space-between}
+.card{background:var(--paper);border-radius:14px;box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden;border:1px solid var(--line)}
+.ghead{display:flex;align-items:center;gap:10px;padding:13px 12px;cursor:pointer}
+.ghead .info{flex:1;min-width:0}
+.ghead h2{font-size:16px;margin:0;line-height:1.3}
+.meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.gp{width:64px;flex:none;text-align:center;font-size:12px;color:var(--muted)}
+.gp .track{margin-top:4px}
+.chev{border:0;background:transparent;font-size:18px;width:30px;height:30px;color:var(--muted);transition:transform .2s;cursor:pointer}
+.open>.ghead .chev{transform:rotate(-90deg)}
+.tasks{border-top:1px solid var(--line)}
+.task{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);align-items:flex-start}
+.task:last-child{border-bottom:0}
+.task .body{flex:1;min-width:0;cursor:pointer}
+.tname{font-weight:600;display:block;overflow-wrap:anywhere;line-height:1.35}
+.done .tname{text-decoration:line-through;color:var(--muted);font-weight:500}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center;font-size:12px;color:var(--muted)}
+.pill{font-size:11px;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--muted);font-weight:600}
+.pill.late{background:var(--redSoft);color:var(--red)}
+.pill.active{background:var(--blueSoft);color:var(--blue)}
+.pill.done{background:var(--greenSoft);color:var(--green)}
+.pill.ms{background:var(--purpleSoft);color:var(--purple)}
+.pill.rem{background:var(--amberSoft);color:var(--amber)}
+.pkgname{font-size:11.5px;color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);white-space:pre-wrap;margin-top:4px}
+.children{margin-inline-start:30px;border-inline-start:2px solid var(--line)}
+.children .task{padding-inline-start:10px}
+.cb{appearance:none;-webkit-appearance:none;width:26px;height:26px;border:2px solid #9fb0c3;border-radius:8px;flex:none;display:grid;place-items:center;cursor:pointer;background:var(--paper);margin:0}
+.cb:checked{background:var(--green);border-color:var(--green)}
+.cb:checked::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.cb:indeterminate{border-color:var(--green)}
+.cb:indeterminate::after{content:"";width:11px;height:3px;background:var(--green);border-radius:2px}
+.addrow{display:flex;gap:8px;padding:9px 12px;border-top:1px solid var(--line);background:var(--soft)}
+.lbtn{border:0;background:transparent;color:var(--blue);font-weight:600;font-size:13px;padding:6px 4px;cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:26px 14px}
+.empty b{display:block;font-size:17px;color:var(--ink);margin-bottom:4px}
+.fab{position:fixed;inset-inline-start:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:18px;border:0;background:var(--blue);color:#fff;font-size:30px;box-shadow:0 6px 18px rgba(36,94,170,.4);cursor:pointer;z-index:20}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(220%);visibility:hidden;opacity:0;bottom:calc(22px + env(safe-area-inset-bottom));background:#1d2a3a;color:#fff;border-radius:12px;padding:11px 14px;display:flex;gap:14px;align-items:center;max-width:calc(100% - 110px);transition:transform .2s,opacity .2s,visibility .2s;z-index:30;font-size:14px}
+.toast.show{transform:translateX(-50%) translateY(0);visibility:visible;opacity:1}
+.toast button{border:0;background:transparent;color:#8fc0ff;font-weight:700;cursor:pointer}
+dialog{border:0;padding:0;width:100%;max-width:560px;margin:auto auto 0;border-radius:20px 20px 0 0;background:var(--paper);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:rgba(10,20,32,.5)}
+@media(min-width:620px){dialog{margin:auto;border-radius:20px}}
+.sheet{padding:18px 16px calc(18px + env(safe-area-inset-bottom));overflow:auto;max-height:92vh}
+.sheet h2{margin:0 0 6px;font-size:19px}
+.sheet label{display:block;font-weight:600;font-size:13.5px;margin:12px 0 4px}
+.sheet input[type=text],.sheet input[type=date],.sheet input[type=time],.sheet input[type=datetime-local],.sheet textarea,.sheet select{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:11px;padding:10px 11px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+.chip:active{background:var(--blueSoft)}
+.switch{display:flex;align-items:center;gap:10px;font-weight:500!important;margin-top:14px!important}
+.switch input{width:22px;height:22px;accent-color:var(--green)}
+.btns{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;flex:1}
+.btn.danger{color:var(--red);margin-inline-start:auto}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border-bottom:0}
+.setrow div{flex:1}
+.setrow small{display:block;color:var(--muted);font-size:12px}
+.warn{background:var(--amberSoft);color:var(--amber);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0;display:flex;gap:10px;align-items:center}
+.warn button{margin-inline-start:auto}
+.upd{background:var(--blueSoft);color:var(--blue);border-radius:12px;padding:10px 12px;font-size:13.5px;margin:10px 0;display:flex;gap:10px;align-items:center;font-weight:600}
+.upd button{margin-inline-start:auto}
+.sh{font-size:15px;margin:22px 0 4px;padding-top:14px;border-top:2px solid var(--line)}
+.ok{color:var(--green)}.err{color:var(--red)}
+.hidden{display:none!important}
+bdi{unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div style="flex:1;min-width:0"><h1 id="title">צ׳קליסט פרויקט</h1><div class="sub" id="subtitle"></div></div>
+    <button class="iconbtn" id="openSettings" aria-label="הגדרות וגיבוי">⚙</button>
+  </div>
+  <div class="stats">
+    <button class="stat" data-go="all"><strong id="sPercent">0%</strong><span>התקדמות</span></button>
+    <button class="stat" data-go="done"><strong id="sCount">0/0</strong><span>הושלמו</span></button>
+    <button class="stat bad" data-go="late"><strong id="sLate">0</strong><span>באיחור</span></button>
+  </div>
+  <div class="htrack"><div class="fill" id="sBar"></div></div>
+</header>
+<main>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-view="today" aria-selected="true">היום</button>
+    <button role="tab" data-view="all" aria-selected="false">חבילות עבודה</button>
+    <button role="tab" data-view="timeline" aria-selected="false">לפי תאריך</button>
+  </div>
+  <div id="updBanner" class="upd hidden"><span id="updText">גרסה חדשה מוכנה</span><button class="btn" id="updReload">רענון</button></div>
+  <div id="backupWarn"></div>
+  <div class="tools" id="tools">
+    <input type="search" id="q" placeholder="חיפוש משימה…" aria-label="חיפוש">
+    <select id="filter" aria-label="סינון">
+      <option value="all">הכול</option><option value="open">פתוחות</option><option value="active">בביצוע</option><option value="late">באיחור</option><option value="done">הושלמו</option><option value="milestone">אבני דרך</option><option value="rem">עם תזכורת</option>
+    </select>
+  </div>
+  <div id="view"></div>
+</main>
+<button class="fab" id="fab" aria-label="משימה חדשה">+</button>
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastUndo">ביטול</button></div>
+
+<dialog id="editor"><form class="sheet" id="editForm" method="dialog">
+  <h2 id="edTitle">משימה</h2>
+  <div id="edParentWrap"><label for="edParent">חבילת עבודה</label><select id="edParent"></select></div>
+  <label for="edName">שם</label><input id="edName" type="text" required maxlength="300" autocomplete="off">
+  <div class="grid2">
+    <div><label for="edStart">התחלה</label><input id="edStart" type="date" required></div>
+    <div><label for="edEnd">יעד</label><input id="edEnd" type="date" required></div>
+  </div>
+  <div id="edTaskOnly">
+    <label for="edRem">🔔 תזכורת</label>
+    <input id="edRem" type="datetime-local">
+    <div class="chips">
+      <button type="button" class="chip" data-rem="day0">ביום היעד 08:00</button>
+      <button type="button" class="chip" data-rem="day1">יום לפני 09:00</button>
+      <button type="button" class="chip" data-rem="day3">3 ימים לפני</button>
+      <button type="button" class="chip" data-rem="start">ביום ההתחלה 08:00</button>
+      <button type="button" class="chip" data-rem="none">ללא</button>
+    </div>
+    <p class="hint" id="remHint"></p>
+    <label for="edNote">הערות</label><textarea id="edNote" rows="3"></textarea>
+    <label class="switch"><input type="checkbox" id="edMs"> אבן דרך</label>
+  </div>
+  <div class="btns">
+    <button class="btn primary" type="submit" value="save">שמירה</button>
+    <button class="btn" type="button" id="edCancel">ביטול</button>
+    <button class="btn" type="button" id="edAddSub">+ תת־משימה</button>
+    <button class="btn" type="button" id="edCal">📅 ליומן Google</button>
+    <button class="btn danger" type="button" id="edDel">מחיקה</button>
+  </div>
+</form></dialog>
+
+<dialog id="settings"><div class="sheet">
+  <h2>הגדרות וגיבוי</h2>
+  <h3 class="sh" style="border:0;margin-top:8px;padding-top:0">☁ גיבוי אוטומטי לגוגל דרייב</h3>
+  <div id="driveOffBox">
+    <p class="hint">הגיבויים נשמרים בתיקייה פרטית בדרייב שלך אוטומטית, וכל המכשירים המחוברים (טלפון, מחשב) מסתנכרנים דרכה. בפעם הראשונה צריך להגדיר סקריפט קטן (ההוראות במדריך), ואז להדביק כאן את הכתובת שלו.</p>
+    <label for="driveUrl" style="font-weight:600;font-size:13.5px;display:block;margin:10px 0 4px">כתובת הסקריפט או קוד חיבור</label>
+    <input type="text" id="driveUrl" dir="ltr" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:9px">
+    <div class="btns" style="margin-top:10px"><button class="btn primary" id="driveConnect">חיבור לדרייב</button></div>
+  </div>
+  <div id="driveOnBox">
+    <div class="setrow"><div>מצב<small id="driveState"></small></div><button class="btn" id="driveNow">גיבוי עכשיו</button></div>
+    <div class="setrow"><div>שחזור מהדרייב<small>טוען את הגיבוי האחרון ומחליף את הרשימה שבמכשיר</small></div><button class="btn" id="driveRestore">שחזור</button></div>
+    <div class="setrow"><div>חיבור מכשיר נוסף<small>מעתיק קוד לחיבור המחשב (דרך האתר) או טלפון נוסף. לא לשתף עם אחרים</small></div><button class="btn" id="driveCode">העתקה</button></div>
+    <div class="setrow"><div>תיקיית הגיבויים בדרייב</div><button class="btn" id="driveOpen">פתיחה</button></div>
+    <div class="setrow"><div>ניתוק מהדרייב<small>הקבצים בדרייב נשארים</small></div><button class="btn" id="driveDisconnect" style="color:var(--red)">ניתוק</button></div>
+  </div>
+  <h3 class="sh">גיבוי לקובץ</h3>
+  <div class="setrow"><div>ייצוא גיבוי<small id="lastBackup"></small></div><button class="btn" id="doBackup">ייצוא</button></div>
+  <div class="setrow"><div>ייבוא גיבוי<small>מחליף את הרשימה הנוכחית (תומך גם בגיבויים מהגרסה הקודמת)</small></div><button class="btn" id="doRestore">ייבוא</button></div>
+  <input type="file" id="file" accept=".json,application/json,text/plain,*/*" hidden>
+  <div class="setrow"><div>סיכום בוקר יומי<small>התראה כל יום עם המשימות להיום ומה שבאיחור</small></div><input type="checkbox" id="setDigest" style="width:22px;height:22px;accent-color:var(--green)"></div>
+  <div class="setrow"><div>שעת הסיכום</div><input type="time" id="setDigestTime" style="border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:7px"></div>
+  <div class="setrow"><div>תזכורת אוטומטית לאבני דרך<small>יום לפני כל אבן דרך ב־09:00, אם לא הוגדרה תזכורת אחרת</small></div><input type="checkbox" id="setMs" style="width:22px;height:22px;accent-color:var(--green)"></div>
+  <div class="setrow"><div>מצב התראות<small id="notifState">—</small></div><button class="btn" id="testNotif">בדיקה</button></div>
+  <h3 class="sh">כללי</h3>
+  <div class="setrow"><div>גרסת האפליקציה<small id="verState"></small></div><button class="btn" id="checkUpd">בדיקת עדכונים</button></div>
+  <div class="setrow"><div>שם הפרויקט</div><input type="text" id="setTitle" style="max-width:55%;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:7px"></div>
+  <div class="setrow"><div>+ חבילת עבודה חדשה</div><button class="btn" id="addGroup">הוספה</button></div>
+  <div class="setrow"><div>איפוס לרשימה המקורית<small>מוחק את כל השינויים. מומלץ לייצא גיבוי לפני</small></div><button class="btn" id="doReset" style="color:var(--red)">איפוס</button></div>
+  <div class="btns"><button class="btn primary" id="closeSettings">סגירה</button></div>
+  <p class="hint" style="margin-top:14px">הנתונים נשמרים במכשיר, ואם חיברת דרייב גם בתיקייה הפרטית שלך שם. אף אחד אחר לא מקבל אותם.</p>
+</div></dialog>
+
+<script>
+"use strict";
+/* ---------- Initial data (from the ProjectLibre plan) ---------- */
+const PD=window.PROJECT_DATA||{};
+const INITIAL=Array.isArray(PD.initial)?PD.initial:[];
+const DEFAULT_SETTINGS={title:PD.title||"צ׳קליסט פרויקט",digest:true,digestTime:"08:00",msAuto:true,lastBackup:null,tab:"today"};
+
+/* ---------- Native bridge (Capacitor) – falls back gracefully in a browser ---------- */
+const Cap=window.Capacitor;
+const isNative=!!(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform());
+function plugin(name){if(!isNative)return null;try{return (Cap.Plugins&&Cap.Plugins[name])||Cap.registerPlugin(name)}catch(e){return null}}
+const HTTP=plugin("CapacitorHttp"),LN=plugin("LocalNotifications"),FS=plugin("Filesystem"),SH=plugin("Share"),PREF=plugin("Preferences"),APP=plugin("App");
+
+/* ---------- State ---------- */
+const KEY="project-checklist-2026-v1";        // same key as the original page
+const SKEY="project-checklist-settings-v1";
+const $=id=>document.getElementById(id);
+let data=structuredClone(INITIAL),opened=new Set(["1"]),settings={...DEFAULT_SETTINGS},view="today";
+let undoStack=null,toastTimer=null,editCtx=null;
+
+function valid(d){const ids=new Set();const v=n=>!!n&&typeof n.id==="string"&&!ids.has(n.id)&&ids.add(n.id)&&typeof n.name==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(n.start)&&/^\d{4}-\d{2}-\d{2}$/.test(n.end)&&n.start<=n.end&&Array.isArray(n.children)&&n.children.every(v);return Array.isArray(d)&&d.every(v)}
+function normalize(arr){const fix=n=>{n.children.forEach(fix);if(!n.children.length){n.done=!!n.done;n.milestone=!!n.milestone;n.note=n.note||"";n.reminder=typeof n.reminder==="string"?n.reminder:""}};arr.forEach(g=>g.children.forEach(fix));return arr}
+
+async function load(){
+  let raw=null,sraw=null;
+  try{if(PREF){raw=(await PREF.get({key:KEY})).value;sraw=(await PREF.get({key:SKEY})).value}}catch(e){}
+  try{raw=raw||localStorage.getItem(KEY);sraw=sraw||localStorage.getItem(SKEY)}catch(e){}
+  try{const v=JSON.parse(raw||"null");if(v&&valid(v.data)){data=normalize(v.data);opened=new Set(v.opened||["1"])}}catch(e){}
+  try{const s=JSON.parse(sraw||"null");if(s)settings={...DEFAULT_SETTINGS,...s}}catch(e){}
+  view=settings.tab||"today";
+}
+let saveT=null;
+function save(){
+  const payload=JSON.stringify({data,opened:[...opened]}),sp=JSON.stringify(settings);
+  try{localStorage.setItem(KEY,payload);localStorage.setItem(SKEY,sp)}catch(e){}
+  if(PREF){PREF.set({key:KEY,value:payload}).catch(()=>{});PREF.set({key:SKEY,value:sp}).catch(()=>{})}
+  clearTimeout(saveT);saveT=setTimeout(syncNotifications,600);
+}
+
+/* ---------- Helpers ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=(s,k)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+k);return ymd(d)};
+const fmt=s=>{const [y,m,d]=s.split("-");return d+"."+m+"."+y.slice(2)};
+const fmtShort=s=>{const [,m,d]=s.split("-");return +d+"."+ +m};
+const dateText=n=>n.start===n.end?fmt(n.end):fmtShort(n.start)+" – "+fmt(n.end);
+const DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+function remText(r){if(!r)return"";const d=new Date(r);const t=today();const ds=ymd(d);const lead=ds===t?"היום":ds===addDays(t,1)?"מחר":"יום "+DAYS[d.getDay()]+" "+fmtShort(ds);return lead+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+const leaves=n=>n.children.length?n.children.flatMap(leaves):[n];
+const allLeaves=()=>data.flatMap(g=>g.children.flatMap(leaves));
+const complete=n=>n.children.length?n.children.every(complete):!!n.done;
+function mark(n,v){n.done=v;n.children.forEach(c=>mark(c,v))}
+const ratio=a=>a.length?Math.round(a.filter(x=>x.done).length/a.length*100):0;
+function find(id,arr=data,parent=null){for(const n of arr){if(n.id===id)return{n,parent};const r=find(id,n.children,n);if(r)return r}return null}
+function groupOf(id){return data.find(g=>!!find(id,g.children))}
+function state(n){const t=today();if(complete(n))return["done","הושלמה"];if(n.end<t)return["late","באיחור"];if(n.start<=t)return["active","בביצוע"];return["future","מתוכננת"]}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function snapshot(){return JSON.stringify(data)}
+function hashId(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return (Math.abs(h)%800000000)+1000}
+function effectiveReminder(n){if(n.reminder)return n.reminder;if(settings.msAuto&&n.milestone)return addDays(n.end,-1)+"T09:00";return ""}
+
+/* ---------- Rendering ---------- */
+function renderHeader(){
+  const a=allLeaves(),done=a.filter(x=>x.done).length,p=ratio(a),t=today();
+  $("sPercent").textContent=p+"%";$("sCount").textContent=done+"/"+a.length;$("sBar").style.width=p+"%";
+  $("sLate").textContent=a.filter(x=>!x.done&&x.end<t).length;
+  $("title").textContent=settings.title;document.title=settings.title;
+  const ends=data.map(g=>g.end).sort(),last=ends[ends.length-1]||null;
+  const daysLeft=last?Math.ceil((new Date(last+"T12:00")-new Date(t+"T12:00"))/864e5):0;
+  $("subtitle").textContent=DAYS[new Date().getDay()]+", "+fmt(t)+(daysLeft>0?" · "+daysLeft+" ימים לסיום":"");
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===view));
+  $("tools").classList.toggle("hidden",view==="today");
+  renderBackupWarn();
+}
+function renderBackupWarn(){
+  const w=$("backupWarn");w.replaceChildren();
+  if(drive.url){const age=drive.lastOk?(Date.now()-new Date(drive.lastOk))/864e5:99;
+    if(age>=3&&allLeaves().length){const b=el("div","warn");b.append(el("span","",drive.lastOk?"הגיבוי לדרייב לא הצליח מאז "+when(drive.lastOk)+".":"עדיין אין גיבוי בדרייב."));const btn=el("button","btn","גיבוי עכשיו");btn.onclick=()=>driveBackup(true);b.append(btn);w.append(b)}
+    return}
+  const lb=settings.lastBackup;
+  const days=lb?Math.floor((Date.now()-new Date(lb))/864e5):null;
+  const changed=snapshot()!==JSON.stringify(INITIAL);
+  if(changed&&(days===null||days>=7)){const b=el("div","warn");b.append(el("span","",days===null?"אין עדיין גיבוי. מומלץ לחבר גיבוי אוטומטי לדרייב (⚙).":"הגיבוי האחרון לפני "+days+" ימים."));const btn=el("button","btn","הגדרה");btn.onclick=()=>{renderSettings();$("settings").showModal()};b.append(btn);w.append(b)}
+}
+function checkbox(n){
+  const a=leaves(n),cb=el("input","cb");cb.type="checkbox";
+  cb.checked=a.length>0&&a.every(x=>x.done);cb.indeterminate=!cb.checked&&a.some(x=>x.done);
+  cb.setAttribute("aria-label","סמן ביצוע: "+n.name);
+  cb.onclick=e=>e.stopPropagation();
+  cb.onchange=()=>{const before=snapshot();mark(n,cb.checked);if(cb.checked&&navigator.vibrate)navigator.vibrate(15);commit(cb.checked?"✓ "+n.name:"סומן כפתוח: "+n.name,before)};
+  return cb;
+}
+function taskRow(n,{showPkg=false,depth=0}={}){
+  const wrap=el("div");const row=el("div","task"+(complete(n)?" done":""));
+  const body=el("div","body");body.onclick=()=>openEditor("edit",n);
+  body.append(el("span","tname",n.name));
+  const tags=el("div","tags");
+  if(showPkg){const g=groupOf(n.id);if(g)tags.append(el("span","pkgname",g.name+" ·"))}
+  const dt=el("bdi","",dateText(n));tags.append(dt);
+  const [st,lbl]=state(n);tags.append(el("span","pill "+st,lbl));
+  if(n.milestone)tags.append(el("span","pill ms","◆ אבן דרך"));
+  const r=effectiveReminder(n);if(r&&!complete(n)&&new Date(r)>new Date())tags.append(el("span","pill rem","🔔 "+remText(r)));
+  if(n.children.length){const a=leaves(n);tags.append(el("span","",a.filter(x=>x.done).length+"/"+a.length+" תתי־משימות"))}
+  body.append(tags);if(n.note)body.append(el("div","note",n.note));
+  row.append(checkbox(n),body);wrap.append(row);
+  if(n.children.length&&depth<4){const ch=el("div","children");n.children.forEach(c=>ch.append(taskRow(c,{depth:depth+1})));wrap.append(ch)}
+  return wrap;
+}
+function matches(n){
+  const f=$("filter").value,q=$("q").value.trim().toLocaleLowerCase(),st=state(n)[0];
+  const hitQ=!q||(n.name+" "+(n.note||"")).toLocaleLowerCase().includes(q);
+  const hitF=f==="all"||(f==="open"&&!complete(n))||(f==="active"&&st==="active")||(f==="late"&&st==="late")||(f==="done"&&complete(n))||(f==="milestone"&&n.milestone)||(f==="rem"&&!!n.reminder);
+  return hitQ&&hitF;
+}
+const visibleTree=n=>matches(n)||n.children.some(visibleTree);
+
+function renderAll(){
+  const root=$("view");root.replaceChildren();const filtering=$("q").value.trim()||$("filter").value!=="all";let shown=0;
+  for(const g of data){
+    const kids=filtering?g.children.filter(visibleTree):g.children;
+    const gHit=$("q").value.trim()&&g.name.toLocaleLowerCase().includes($("q").value.trim().toLocaleLowerCase());
+    if(filtering&&!kids.length&&!gHit)continue;shown++;
+    const a=g.children.flatMap(leaves),p=ratio(a),isOpen=opened.has(g.id)||filtering;
+    const card=el("section","card"+(isOpen?" open":""));const head=el("div","ghead");
+    const info=el("div","info");info.append(el("h2","",g.name));
+    const meta=el("div","meta");meta.append(el("bdi","",dateText(g)),el("span","",a.filter(x=>x.done).length+" מתוך "+a.length));
+    const late=a.filter(x=>!x.done&&x.end<today()).length;if(late)meta.append(el("span","pill late",late+" באיחור"));
+    info.append(meta);
+    const gp=el("div","gp");gp.append(el("span","",p+"%"));const tr=el("div","track"),fl=el("div","fill");fl.style.width=p+"%";tr.append(fl);gp.append(tr);
+    const chev=el("button","chev","‹");chev.setAttribute("aria-label",isOpen?"סגור":"פתח");
+    head.append(checkbox(g),info,gp,chev);head.onclick=()=>{opened.has(g.id)?opened.delete(g.id):opened.add(g.id);save();render()};
+    card.append(head);
+    if(isOpen){const tasks=el("div","tasks");kids.forEach(n=>tasks.append(taskRow(n)));
+      const ar=el("div","addrow");const b1=el("button","lbtn","+ משימה");b1.onclick=()=>openEditor("add",g);
+      const b2=el("button","lbtn","עריכת חבילה");b2.onclick=()=>openEditor("edit",g);ar.append(b1,b2);tasks.append(ar);card.append(tasks)}
+    root.append(card);
+  }
+  if(!shown)root.append(emptyBox("אין תוצאות","נסה חיפוש או סינון אחר."));
+}
+function emptyBox(t,s){const e=el("div","empty");e.append(el("b","",t),el("span","",s));return e}
+function section(root,title,items,opts={}){
+  if(!items.length)return;const h=el("div","section-title");h.append(el("span","",title),el("span","",String(items.length)));root.append(h);
+  const card=el("div","card");items.forEach(n=>card.append(taskRow(n,{showPkg:true})));root.append(card);
+}
+function renderToday(){
+  const root=$("view");root.replaceChildren();const t=today(),w=addDays(t,7);
+  const a=allLeaves();const open=a.filter(n=>!n.done);
+  const late=open.filter(n=>n.end<t).sort((x,y)=>x.end.localeCompare(y.end));
+  const dueToday=open.filter(n=>n.end===t);
+  const active=open.filter(n=>n.start<=t&&n.end>t).sort((x,y)=>x.end.localeCompare(y.end));
+  const soon=open.filter(n=>n.start>t&&n.start<=w).sort((x,y)=>x.start.localeCompare(y.start));
+  const doneRecently=a.filter(n=>n.done&&n.end>=addDays(t,-7)&&n.end<=w);
+  section(root,"⚠ באיחור",late);section(root,"📌 יעד היום",dueToday);section(root,"▶ בביצוע עכשיו",active);section(root,"⏭ מתחילות ב־7 הימים הקרובים",soon);
+  const nextMs=open.filter(n=>n.milestone&&n.end>=t).sort((x,y)=>x.end.localeCompare(y.end))[0];
+  if(nextMs){const d=Math.round((new Date(nextMs.end+"T12:00")-new Date(t+"T12:00"))/864e5);section(root,"◆ אבן הדרך הבאה – "+(d===0?"היום":"בעוד "+d+" ימים"),[nextMs])}
+  section(root,"✓ הושלמו לאחרונה",doneRecently);
+  if(!late.length&&!dueToday.length&&!active.length&&!soon.length)root.prepend(emptyBox("אין משימות פתוחות לשבוע הקרוב 🎉","אפשר לעבור ללשונית ״חבילות עבודה״ או ״לפי תאריך״."));
+}
+function renderTimeline(){
+  const root=$("view");root.replaceChildren();const items=allLeaves().filter(matches).sort((x,y)=>x.end.localeCompare(y.end)||x.start.localeCompare(y.start));
+  const byMonth=new Map();const M=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+  for(const n of items){const k=n.end.slice(0,7);if(!byMonth.has(k))byMonth.set(k,[]);byMonth.get(k).push(n)}
+  for(const [k,list] of byMonth){const [y,m]=k.split("-");section(root,M[+m-1]+" "+y+" · "+list.filter(x=>x.done).length+" הושלמו",list)}
+  if(!items.length)root.append(emptyBox("אין תוצאות","נסה חיפוש או סינון אחר."));
+}
+function render(){renderHeader();if(!data.length){const r=$("view");r.replaceChildren(emptyBox("אין עדיין נתונים","פתח ⚙ כדי לשחזר מהדרייב, לייבא קובץ גיבוי, או להוסיף חבילת עבודה."));return}if(view==="today")renderToday();else if(view==="timeline")renderTimeline();else renderAll()}
+
+/* ---------- Undo toast ---------- */
+function commit(msg,before){save();markDirty();render();if(before){undoStack=before;showToast(msg,true)}else showToast(msg,false)}
+function showToast(msg,undo){$("toastText").textContent=msg;$("toastUndo").classList.toggle("hidden",!undo);$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),undo?5000:2500)}
+$("toastUndo").onclick=()=>{if(!undoStack)return;data=JSON.parse(undoStack);undoStack=null;$("toast").classList.remove("show");save();render()};
+
+/* ---------- Editor ---------- */
+function fillParents(sel){const s=$("edParent");s.replaceChildren();data.forEach(g=>{const o=el("option","",g.name);o.value=g.id;s.append(o)});if(sel)s.value=sel}
+function openEditor(mode,n=null){
+  const isGroup=mode==="group"||(mode==="edit"&&data.includes(n));
+  editCtx={mode,n,isGroup};
+  const hasKids=mode==="edit"&&n.children.length>0;
+  $("edTitle").textContent=mode==="edit"?(isGroup?"עריכת חבילת עבודה":"עריכת משימה"):(isGroup?"חבילת עבודה חדשה":mode==="add"&&n&&!data.includes(n)?"תת־משימה חדשה":"משימה חדשה");
+  $("edParentWrap").classList.toggle("hidden",mode!=="fab");
+  if(mode==="fab")fillParents((data.find(g=>state(g)[0]==="active")||data[0]||{}).id);
+  const t=today();
+  $("edName").value=mode==="edit"?n.name:"";
+  $("edStart").value=mode==="edit"?n.start:t;$("edEnd").value=mode==="edit"?n.end:addDays(t,4);
+  $("edNote").value=mode==="edit"?n.note||"":"";$("edMs").checked=mode==="edit"&&!!n.milestone;$("edRem").value=mode==="edit"?n.reminder||"":"";
+  $("edTaskOnly").classList.toggle("hidden",isGroup||hasKids);
+  $("edDel").classList.toggle("hidden",mode!=="edit");$("edAddSub").classList.toggle("hidden",mode!=="edit"||isGroup);$("edCal").classList.toggle("hidden",isGroup);
+  updateRemHint();$("editor").showModal();if(mode!=="edit")setTimeout(()=>$("edName").focus(),50);
+}
+function updateRemHint(){const r=$("edRem").value;let h="";if(r){h=new Date(r)<new Date()?"⚠ הזמן כבר עבר – לא תישלח התראה.":"התראה: "+remText(r)}else if(settings.msAuto&&$("edMs").checked)h="ללא תזכורת ידנית – תישלח תזכורת אוטומטית יום לפני היעד ב־09:00.";if(!isNative&&r)h+=" (התראות פועלות באפליקציית האנדרואיד. בדפדפן אפשר להשתמש ב״ליומן Google״.)";$("remHint").textContent=h}
+document.querySelectorAll("[data-rem]").forEach(b=>b.onclick=()=>{const e=$("edEnd").value,s=$("edStart").value,k=b.dataset.rem;
+  $("edRem").value=k==="none"?"":k==="day0"?e+"T08:00":k==="day1"?addDays(e,-1)+"T09:00":k==="day3"?addDays(e,-3)+"T09:00":s+"T08:00";updateRemHint()});
+$("edRem").oninput=updateRemHint;$("edMs").onchange=updateRemHint;
+$("edCancel").onclick=()=>$("editor").close();
+$("editForm").onsubmit=e=>{
+  e.preventDefault();const {mode,n,isGroup}=editCtx;const name=$("edName").value.trim(),start=$("edStart").value,end=$("edEnd").value;
+  if(!name||!start||!end)return;if(start>end){showToast("תאריך היעד חייב להיות אחרי תאריך ההתחלה",false);return}
+  const before=snapshot();const f={name,start,end};
+  if(!isGroup)Object.assign(f,{note:$("edNote").value,milestone:$("edMs").checked,reminder:$("edRem").value});
+  if(mode==="edit")Object.assign(n,f);
+  else{const x={...f,id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),children:[]};
+    if(isGroup){data.push(x);opened.add(x.id)}
+    else{Object.assign(x,{done:false,note:f.note||"",milestone:!!f.milestone,reminder:f.reminder||""});
+      const parent=mode==="fab"?data.find(g=>g.id===$("edParent").value):n;parent.children.push(x);opened.add(parent.id);
+      const g=groupOf(x.id)||parent;if(g.start>start)g.start=start;if(g.end<end)g.end=end}}
+  $("editor").close();commit(mode==="edit"?"נשמר":"נוסף: "+name,before);
+};
+$("edDel").onclick=()=>{const {n}=editCtx;const r=find(n.id);if(!r)return;const before=snapshot();const arr=r.parent?r.parent.children:data;arr.splice(arr.indexOf(n),1);opened.delete(n.id);$("editor").close();commit("נמחק: "+n.name,before)};
+$("edAddSub").onclick=()=>{const {n}=editCtx;$("editor").close();openEditor("add",n)};
+$("edCal").onclick=()=>{const name=$("edName").value||"משימה",s=$("edStart").value,e=$("edEnd").value;if(!s||!e)return;
+  const url="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(name)+"&dates="+s.replace(/-/g,"")+"/"+addDays(e,1).replace(/-/g,"")+"&details="+encodeURIComponent(settings.title+($("edNote").value?"\n"+$("edNote").value:""));
+  openExternal(url)};
+
+/* ---------- Notifications ---------- */
+async function notifPermission(ask=false){
+  if(!LN)return"browser";
+  try{let p=await LN.checkPermissions();if(p.display!=="granted"&&ask)p=await LN.requestPermissions();return p.display}catch(e){return"error"}
+}
+async function syncNotifications(){
+  if(!LN)return;
+  try{
+    if((await notifPermission(false))!=="granted")return;
+    const pend=await LN.getPending();if(pend.notifications&&pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
+    const now=new Date(),list=[];
+    for(const n of allLeaves()){if(n.done)continue;const r=effectiveReminder(n);if(!r)continue;const at=new Date(r);if(at<=now)continue;
+      const g=groupOf(n.id);list.push({id:hashId(n.id),title:(n.milestone?"◆ ":"🔔 ")+n.name,body:"יעד: "+fmt(n.end)+(g?" · "+g.name:""),schedule:{at,allowWhileIdle:true},extra:{taskId:n.id}})}
+    if(settings.digest){const [hh,mm]=settings.digestTime.split(":").map(Number);
+      for(let i=0;i<21;i++){const day=addDays(today(),i);const at=new Date(day+"T"+pad(hh)+":"+pad(mm));if(at<=now)continue;
+        const open=allLeaves().filter(n=>!n.done);const late=open.filter(n=>n.end<day).length,due=open.filter(n=>n.end===day),act=open.filter(n=>n.start<=day&&n.end>=day).length;
+        if(!late&&!act)continue;
+        const parts=[];if(due.length)parts.push("יעד היום: "+due.map(x=>x.name).slice(0,2).join(", ")+(due.length>2?" ועוד":""));parts.push(act+" משימות פעילות");if(late)parts.push(late+" באיחור (אם לא יסומנו)");
+        list.push({id:900000000+i,title:"☀ סיכום בוקר – "+settings.title,body:parts.join(" · "),schedule:{at,allowWhileIdle:true},extra:{digest:true}})}}
+    list.sort((a,b)=>a.schedule.at-b.schedule.at);
+    if(list.length)await LN.schedule({notifications:list.slice(0,400)});
+  }catch(e){console.warn("notif sync",e)}
+}
+async function refreshNotifState(){
+  const s=await notifPermission(false);
+  $("notifState").textContent=s==="browser"?"בדפדפן אין התראות מתוזמנות – זמין באפליקציית האנדרואיד":s==="granted"?"מופעלות ✓":"כבויות – לחץ ״בדיקה״ כדי לאשר";
+}
+$("testNotif").onclick=async()=>{
+  if(!LN){showToast("התראות זמינות באפליקציית האנדרואיד",false);return}
+  const s=await notifPermission(true);await refreshNotifState();
+  if(s!=="granted"){showToast("ההתראות לא אושרו. אפשר להפעיל בהגדרות הטלפון ← אפליקציות",false);return}
+  await LN.schedule({notifications:[{id:999999999,title:"בדיקת התראה ✓",body:"התזכורות פועלות. ההתראה נשלחה 5 שניות אחרי הלחיצה.",schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});
+  showToast("התראת בדיקה תגיע בעוד 5 שניות",false);syncNotifications();
+};
+
+/* ---------- Backup ---------- */
+function backupPayload(){return{app:"project-checklist",version:2,exported:new Date().toISOString(),settings:{...settings,lastBackup:undefined},data,opened:[...opened]}}
+function openExternal(url){if(isNative)location.href=url;else window.open(url,"_blank")}
+async function exportBackup(){
+  const json=JSON.stringify(backupPayload(),null,2);
+  const name="project-checklist-backup-"+today()+".json";
+  try{
+    if(FS&&SH){const w=await FS.writeFile({path:name,data:json,directory:"CACHE",encoding:"utf8"});
+      await SH.share({title:"גיבוי צ׳קליסט הפרויקט",text:"גיבוי צ׳קליסט – "+fmt(today()),files:[w.uri],dialogTitle:"שמירת הגיבוי (למשל ב־Drive)"});}
+    else{const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));const a=el("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+    settings.lastBackup=new Date().toISOString();save();render();renderSettings();showToast("הגיבוי נוצר",false);
+  }catch(e){if(!/cancel/i.test(String(e&&e.message)))showToast("הייצוא נכשל: "+(e&&e.message||e),false)}
+}
+$("doBackup").onclick=exportBackup;
+$("doRestore").onclick=()=>$("file").click();
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!valid(d.data))throw Error();
+    if(confirm("הגיבוי יחליף את הרשימה הנוכחית. להמשיך?")){const before=snapshot();data=normalize(d.data);opened=new Set(d.opened||[]);if(d.settings)settings={...settings,...d.settings,lastBackup:settings.lastBackup};$("settings").close();commit("הגיבוי נטען",before)}}
+  catch(e){alert("לא ניתן לקרוא את הגיבוי. יש לבחור קובץ JSON שנוצר באפליקציה (או בגרסת ה־HTML הקודמת).")}
+  finally{$("file").value=""}};
+
+/* ---------- Settings ---------- */
+function renderSettings(){
+  $("setDigest").checked=settings.digest;$("setDigestTime").value=settings.digestTime;$("setMs").checked=settings.msAuto;$("setTitle").value=settings.title;
+  renderDriveState();renderVersion();
+  $("lastBackup").textContent=settings.lastBackup?"גיבוי אחרון: "+fmt(ymd(new Date(settings.lastBackup))):"עדיין לא בוצע גיבוי";refreshNotifState();
+}
+$("openSettings").onclick=()=>{renderSettings();$("settings").showModal()};
+$("closeSettings").onclick=()=>$("settings").close();
+$("setDigest").onchange=async e=>{settings.digest=e.target.checked;if(settings.digest)await notifPermission(true);save();refreshNotifState()};
+$("setDigestTime").onchange=e=>{if(e.target.value){settings.digestTime=e.target.value;save()}};
+$("setMs").onchange=async e=>{settings.msAuto=e.target.checked;if(settings.msAuto)await notifPermission(true);save();render()};
+$("setTitle").onchange=e=>{settings.title=e.target.value.trim()||DEFAULT_SETTINGS.title;save();render()};
+$("addGroup").onclick=()=>{$("settings").close();openEditor("group")};
+$("doReset").onclick=()=>{if(!confirm("לאפס לרשימה המקורית? כל הסימונים והשינויים יימחקו."))return;const before=snapshot();data=structuredClone(INITIAL);opened=new Set(["1"]);$("settings").close();commit("אופס לרשימה המקורית",before)};
+
+/* ---------- Google Drive backup (through the user's own Google Apps Script) ---------- */
+const DKEY="project-checklist-drive-v1";
+let drive={url:"",key:"",lastOk:null,lastErr:"",dirty:false,folderUrl:"",remoteSeen:""},driveBusy=false,driveT=null,lastSync=0;
+async function loadDrive(){let raw=null;try{if(PREF)raw=(await PREF.get({key:DKEY})).value}catch(e){}try{raw=raw||localStorage.getItem(DKEY)}catch(e){}try{const d=JSON.parse(raw||"null");if(d)drive={...drive,...d}}catch(e){}}
+function saveDrive(){const s=JSON.stringify(drive);try{localStorage.setItem(DKEY,s)}catch(e){}if(PREF)PREF.set({key:DKEY,value:s}).catch(()=>{})}
+function randKey(){const b=new Uint8Array(24);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function when(iso){const d=new Date(iso),ds=ymd(d),t=today();const hm=pad(d.getHours())+":"+pad(d.getMinutes());return(ds===t?"היום":ds===addDays(t,-1)?"אתמול":fmt(ds))+" ב־"+hm}
+async function postJSON(url,obj){
+  if(HTTP){const r=await HTTP.post({url,headers:{"Content-Type":"application/json"},data:obj,responseType:"json",connectTimeout:15000,readTimeout:40000});
+    if(r.status<200||r.status>=300)throw Error("HTTP "+r.status);return typeof r.data==="string"?JSON.parse(r.data):r.data}
+  const res=await fetch(url,{method:"POST",body:JSON.stringify(obj),headers:{"Content-Type":"text/plain;charset=utf-8"},redirect:"follow"});
+  if(!res.ok)throw Error("HTTP "+res.status);return JSON.parse(await res.text());
+}
+async function callDrive(action,extra={},cfg=drive){
+  let d;
+  try{d=await postJSON(cfg.url,{key:cfg.key,action,...extra})}
+  catch(e){const m=String(e&&e.message||e);throw Error(/JSON|Unexpected|token|parse/i.test(m)?"התשובה מהסקריפט לא תקינה. ודא שבפריסה נבחר Who has access: Anyone":/HTTP 4/.test(m)?"הכתובת לא נמצאה – ודא שהעתקת את כתובת ה-Web app המלאה":"אין חיבור לאינטרנט, או שהכתובת שגויה")}
+  if(!d||!d.ok)throw Error(d&&d.error==="unauthorized"?"הסקריפט כבר מחובר למכשיר אחר. השתמש ב״קוד חיבור״ מהמכשיר הראשון":(d&&d.error)||"שגיאה לא ידועה מהסקריפט");
+  return d;
+}
+async function driveBackup(manual=false){
+  if(!drive.url)return;if(driveBusy){if(manual)showToast("גיבוי כבר מתבצע…",false);return}
+  driveBusy=true;drive.dirty=false;if(manual)showToast("מגבה לדרייב…",false);
+  try{const d=await callDrive("save",{backup:backupPayload(),base:drive.remoteSeen||""});if(d.conflict){driveBusy=false;drive.dirty=true;await resolveConflict(d.latest);return}drive.lastOk=new Date().toISOString();drive.lastErr="";if(d.updated)drive.remoteSeen=d.updated;if(d.folderUrl)drive.folderUrl=d.folderUrl;if(manual)showToast("גובה לדרייב ✓",false)}
+  catch(e){drive.dirty=true;drive.lastErr=e.message;if(manual)showToast("הגיבוי לדרייב נכשל: "+e.message,false)}
+  finally{driveBusy=false;saveDrive();renderDriveState();renderBackupWarn();if(drive.dirty&&!manual){clearTimeout(driveT);driveT=setTimeout(()=>driveBackup(false),5*60000)}}
+}
+function markDirty(){if(!drive.url)return;drive.dirty=true;saveDrive();clearTimeout(driveT);driveT=setTimeout(()=>driveBackup(false),8000)}
+/* Sync: pull the newest copy from Drive when another device saved since we last saw it */
+function applyRemote(d,msg){const before=snapshot();data=normalize(d.backup.data);opened=new Set(d.backup.opened||[...opened]);
+  if(d.backup.settings)settings={...settings,...d.backup.settings,lastBackup:settings.lastBackup,tab:settings.tab};
+  drive.remoteSeen=d.updated;drive.dirty=false;drive.lastErr="";clearTimeout(driveT);saveDrive();save();render();
+  if(msg){undoStack=before;showToast(msg,true)}}
+async function resolveConflict(latest){
+  const keepRemote=confirm("הרשימה שונתה גם כאן וגם במכשיר אחר ("+when(latest.updated)+").\n\nאישור = לטעון את הגרסה מהמכשיר האחר (השינויים האחרונים כאן יבוטלו)\nביטול = לשמור את הגרסה שכאן ולעדכן איתה את הדרייב");
+  if(keepRemote){const d=await callDrive("latest");if(d.backup&&valid(d.backup.data))applyRemote(d,"נטען מהמכשיר השני")}
+  else{drive.remoteSeen=latest.updated;saveDrive();await driveBackup(false)}
+}
+async function syncCheck(force=false){
+  if(!drive.url||driveBusy||document.hidden)return;if(!force&&Date.now()-lastSync<20000)return;lastSync=Date.now();
+  try{const p=await callDrive("ping");
+    if(p.latest&&p.latest.updated>(drive.remoteSeen||"")){
+      if(drive.dirty){await resolveConflict(p.latest);return}
+      const d=await callDrive("latest");if(d.backup&&valid(d.backup.data)&&JSON.stringify(d.backup.data)!==snapshot())applyRemote(d,"עודכן מהמכשיר השני ✓");else{drive.remoteSeen=d.updated;saveDrive()}
+    }else if(drive.dirty||!drive.lastOk||Date.now()-new Date(drive.lastOk)>20*3600e3)await driveBackup(false);
+    if(drive.lastErr){drive.lastErr="";saveDrive()}
+  }catch(e){drive.lastErr=e.message;saveDrive()}
+  renderDriveState();renderBackupWarn();
+}
+async function driveRestore(skipConfirm=false){
+  try{const d=await callDrive("latest");
+    if(!d.backup||!valid(d.backup.data)){showToast("לא נמצא גיבוי תקין בדרייב",false);return}
+    if(!skipConfirm&&!confirm("לשחזר את הגיבוי מ"+when(d.updated)+"? הרשימה שבמכשיר תוחלף."))return;
+    if($("settings").open)$("settings").close();applyRemote(d,"שוחזר מהדרייב ✓");
+  }catch(e){showToast("השחזור נכשל: "+e.message,false)}
+}
+function renderDriveState(){
+  $("driveOffBox").classList.toggle("hidden",!!drive.url);$("driveOnBox").classList.toggle("hidden",!drive.url);
+  if(!drive.url)return;const st=$("driveState");st.replaceChildren();
+  st.append(el("span",drive.lastErr?"err":"ok",drive.lastErr?"⚠ "+drive.lastErr:drive.lastOk?"מחובר ✓ · גובה "+when(drive.lastOk):"מחובר ✓"));
+  if(drive.dirty&&!drive.lastErr)st.append(el("span",""," · שינויים ממתינים לגיבוי"));
+  $("driveOpen").closest(".setrow").classList.toggle("hidden",!drive.folderUrl);
+}
+$("driveConnect").onclick=async()=>{
+  const raw=$("driveUrl").value.trim().replace(/\s+/g,""),[u,k]=raw.split("#");
+  if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){showToast("הכתובת צריכה להתחיל ב־https://script.google.com ולהסתיים ב־/exec",false);return}
+  const cfg={url:u,key:k&&k.length>=24?k:randKey()},b=$("driveConnect");b.disabled=true;b.textContent="מתחבר…";
+  try{const d=await callDrive("ping",{},cfg);
+    drive={...drive,...cfg,folderUrl:d.folderUrl||"",lastErr:"",lastOk:null,dirty:false,remoteSeen:""};saveDrive();$("driveUrl").value="";renderDriveState();
+    const pristine=!allLeaves().length||snapshot()===JSON.stringify(INITIAL);
+    if(d.latest&&(k||pristine)&&confirm("נמצא בדרייב גיבוי מ"+when(d.latest.updated)+". לשחזר אותו למכשיר הזה?"))await driveRestore(true);
+    else await driveBackup(false);
+    showToast("מחובר לגוגל דרייב ✓",false);
+  }catch(e){showToast(e.message,false)}
+  finally{b.disabled=false;b.textContent="חיבור לדרייב";renderDriveState()}
+};
+$("driveNow").onclick=()=>driveBackup(true);
+$("driveRestore").onclick=()=>driveRestore(false);
+$("driveOpen").onclick=()=>drive.folderUrl&&openExternal(drive.folderUrl);
+$("driveCode").onclick=()=>{const code=drive.url+"#"+drive.key;
+  (navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>showToast("קוד החיבור הועתק. הדבק אותו במכשיר השני, ואל תשתף אותו עם אחרים",false)).catch(()=>prompt("העתק את קוד החיבור:",code))};
+$("driveDisconnect").onclick=()=>{if(!confirm("לנתק את הגיבוי לדרייב? הקבצים שכבר בדרייב יישארו שם."))return;drive={url:"",key:"",lastOk:null,lastErr:"",dirty:false,folderUrl:"",remoteSeen:""};saveDrive();renderDriveState();renderBackupWarn()};
+
+/* ---------- App updates (handled by the loader in index.html) ---------- */
+const SHELL=window.__shell||null;
+function renderVersion(){const b=SHELL?SHELL.build:+(document.querySelector('meta[name="app-build"]')||{}).content||1;
+  $("verState").textContent="גרסה "+b+(SHELL&&SHELL.source==="remote"?" · עודכנה מהאינטרנט":SHELL&&SHELL.native?" · מובנית באפליקציה":"")+(isNative?" · מתעדכנת אוטומטית":"")}
+window.addEventListener("app-update-ready",e=>{const d=e.detail||{};$("updText").textContent="גרסה חדשה ("+d.build+") מוכנה"+(d.notes?": "+d.notes:"");$("updBanner").classList.remove("hidden")});
+$("updReload").onclick=()=>location.reload();
+$("checkUpd").onclick=async()=>{
+  if(!SHELL||!SHELL.native){showToast(isNative?"גרסה זו לא תומכת בעדכון אוטומטי":"באתר תמיד רצה הגרסה האחרונה – אין צורך לעדכן",false);return}
+  showToast("בודק עדכונים…",false);const r=await SHELL.checkUpdate();
+  if(r.status==="ready"){$("settings").close();showToast("נמצאה גרסה "+r.build+" – לחץ ״רענון״ בראש המסך",false)}
+  else if(r.status==="latest")showToast("יש לך את הגרסה האחרונה ✓",false);
+  else if(r.status==="needs-apk")showToast("הגרסה החדשה דורשת התקנה של APK חדש",false);
+  else showToast("הבדיקה נכשלה: "+r.error,false);
+};
+
+/* ---------- Navigation ---------- */
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.view;settings.tab=view;save();render();window.scrollTo({top:0})});
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{view="all";settings.tab=view;$("filter").value=b.dataset.go;save();render()});
+$("q").oninput=render;$("filter").onchange=render;
+$("fab").onclick=()=>openEditor(data.length?"fab":"group");
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();syncNotifications();syncCheck(true)}else if(drive.dirty){clearTimeout(driveT);driveBackup(false)}});
+setInterval(()=>{if(!document.hidden)renderHeader()},60000);
+if(APP){APP.addListener("backButton",()=>{const d=[...document.querySelectorAll("dialog[open]")];if(d.length){d.forEach(x=>x.close());return}if(view!=="today"){view="today";settings.tab=view;save();render();return}APP.exitApp()})}
+if(LN){LN.addListener("localNotificationActionPerformed",ev=>{const id=ev&&ev.notification&&ev.notification.extra&&ev.notification.extra.taskId;view="today";render();if(id){const r=find(id);if(r)openEditor("edit",r.n)}})}
+
+(async()=>{await load();await loadDrive();render();if(window.__shell)window.__shell.booted();
+  if(drive.url)setTimeout(()=>syncCheck(true),1500);
+  setInterval(()=>syncCheck(false),2*60000);
+  if(isNative){const p=await notifPermission(true);if(p==="granted")syncNotifications()}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142c49">
+<title>צ׳קליסט פרויקט</title>
+<style>
+html,body{margin:0;background:#142c49;color:#fff;font:15px system-ui,Arial,sans-serif}
+#boot{min-height:100vh;display:grid;place-items:center;text-align:center;opacity:.8}
+#boot small{display:block;margin-top:8px;opacity:.7}
+</style>
+<!-- Private project list. Exists only in the APK / private repo; missing on the public site (that's fine). -->
+<script src="project-data.js"></script>
+</head>
+<body>
+<div id="boot"><div>טוען…<small id="bootMsg"></small></div></div>
+<script>
+/*
+ * Loader ("shell"). Rarely changes – it is baked into the APK.
+ * It runs the newest app.html it has: the copy bundled in the APK, or a newer copy
+ * downloaded from the public site. If a downloaded copy fails to start, it falls back
+ * to the bundled copy automatically.
+ */
+(function () {
+  "use strict";
+  var SHELL = 1;
+  var DEFAULT_REMOTE = "https://guynir123-glitch.github.io/project-checklist-app/";
+  var REMOTE = lsGet("ota-remote") || DEFAULT_REMOTE;            // override only for testing
+  var Cap = window.Capacitor;
+  var native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+  var PREF = native && Cap.Plugins && Cap.Plugins.Preferences;
+  var HTTP = native && Cap.Plugins && Cap.Plugins.CapacitorHttp;
+  var K = { code: "ota-code", build: "ota-build", bad: "ota-bad", pending: "ota-pending" };
+  var booted = false;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  async function get(k) {
+    if (PREF) { try { var r = await PREF.get({ key: k }); if (r && r.value != null) return r.value; } catch (e) {} }
+    return lsGet(k);
+  }
+  async function set(k, v) {
+    lsSet(k, v);
+    if (PREF) { try { v == null ? await PREF.remove({ key: k }) : await PREF.set({ key: k, value: v }); } catch (e) {} }
+  }
+  async function httpGet(url) {
+    if (HTTP) {
+      var r = await HTTP.get({ url: url, responseType: "text", headers: { "Cache-Control": "no-cache" }, connectTimeout: 10000, readTimeout: 15000 });
+      if (r.status < 200 || r.status >= 300) throw Error("HTTP " + r.status);
+      return typeof r.data === "string" ? r.data : JSON.stringify(r.data);
+    }
+    var res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw Error("HTTP " + res.status);
+    return res.text();
+  }
+  async function localText(path) {
+    var res = await fetch(path, { cache: "no-store" });
+    if (!res.ok) throw Error(path + " " + res.status);
+    return res.text();
+  }
+  function buildOf(html) { var m = /data-app-build="(\d+)"/.exec(html || ""); return m ? +m[1] : 0; }
+
+  function inject(html) {
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    doc.querySelectorAll("style").forEach(function (s) { document.head.appendChild(document.importNode(s, true)); });
+    var t = doc.querySelector("title"); if (t) document.title = t.textContent;
+    var scripts = Array.prototype.slice.call(doc.body.querySelectorAll("script"));
+    scripts.forEach(function (s) { s.remove(); });
+    document.body.innerHTML = doc.body.innerHTML;
+    scripts.forEach(function (s) { var n = document.createElement("script"); n.textContent = s.textContent; document.body.appendChild(n); });
+  }
+
+  async function checkUpdate() {
+    try {
+      var v = JSON.parse(await httpGet(REMOTE + "version.json?t=" + Date.now()));
+      var nb = +v.build || 0, bad = +(await get(K.bad)) || 0, cur = window.__shell.build;
+      if ((+v.minShell || 1) > SHELL) return { status: "needs-apk", build: nb, notes: v.notes || "" };
+      if (nb <= cur || nb === bad) return { status: "latest", build: cur };
+      if ((+(await get(K.build)) || 0) !== nb) {
+        var code = await httpGet(REMOTE + "app.html?t=" + Date.now());
+        if (buildOf(code) !== nb) throw Error("קובץ app.html לא תואם ל-version.json");
+        await set(K.code, code);
+        await set(K.build, String(nb));
+      }
+      window.dispatchEvent(new CustomEvent("app-update-ready", { detail: { build: nb, notes: v.notes || "" } }));
+      return { status: "ready", build: nb, notes: v.notes || "" };
+    } catch (e) {
+      return { status: "error", error: String((e && e.message) || e) };
+    }
+  }
+
+  async function boot() {
+    var bundled = "", bundledBuild = 0;
+    try { bundled = await localText("app.html"); bundledBuild = buildOf(bundled); } catch (e) {}
+
+    var cachedBuild = +(await get(K.build)) || 0;
+    var bad = +(await get(K.bad)) || 0;
+    var pending = +(await get(K.pending)) || 0;
+    if (pending && pending === cachedBuild) { await set(K.bad, String(cachedBuild)); bad = cachedBuild; } // last start of that version never finished
+
+    var code = bundled, build = bundledBuild, source = "bundled";
+    if (native && cachedBuild > bundledBuild && cachedBuild !== bad) {
+      var c = await get(K.code);
+      if (buildOf(c) === cachedBuild) { code = c; build = cachedBuild; source = "remote"; }
+    }
+    if (!code) { document.getElementById("bootMsg").textContent = "שגיאה בטעינת האפליקציה"; return; }
+
+    await set(K.pending, source === "remote" ? String(build) : null);
+    window.__shell = {
+      shell: SHELL, build: build, source: source, native: native, remote: REMOTE,
+      checkUpdate: checkUpdate,
+      booted: function () { if (booted) return; booted = true; set(K.pending, null); }
+    };
+    inject(code);
+
+    if (source === "remote") {
+      setTimeout(function () {
+        if (booted) return;
+        set(K.bad, String(build)).then(function () { return set(K.pending, null); }).then(function () { location.reload(); });
+      }, 7000);
+    }
+    if (native) setTimeout(checkUpdate, 2500);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

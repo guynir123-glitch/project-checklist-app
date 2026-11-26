@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2" data-app-build="2">
+<meta name="app-build" content="3" data-app-build="3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#142c49">
 <title>צ׳קליסט הפרויקט</title>
@@ -102,6 +102,37 @@ dialog::backdrop{background:rgba(10,20,32,.5)}
 .upd button{margin-inline-start:auto}
 .sh{font-size:15px;margin:22px 0 4px;padding-top:14px;border-top:2px solid var(--line)}
 .ok{color:var(--green)}.err{color:var(--red)}
+.drawer-bg{position:fixed;inset:0;background:rgba(10,20,32,.45);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;z-index:39}
+.drawer-bg.open{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(300px,86vw);background:var(--paper);transform:translateX(105%);transition:transform .22s ease;z-index:40;overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));box-shadow:0 0 30px rgba(0,0,0,.2)}
+.drawer.open{transform:none}
+.dhead{padding:12px 18px 14px;border-bottom:1px solid var(--line)}
+.dhead b{display:block;font-size:16.5px}.dhead small{color:var(--muted);font-size:12.5px}
+.dsec{font-size:11.5px;font-weight:700;color:var(--muted);padding:14px 18px 4px;letter-spacing:.02em}
+.ditem{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:11px 18px;font-size:15px;text-align:start;cursor:pointer;color:var(--ink)}
+.ditem:hover,.ditem:active{background:var(--soft)}
+.ditem .ic{width:24px;text-align:center;font-size:17px}
+.ditem small{display:block;color:var(--muted);font-size:11.5px}
+.ditem[aria-current=true]{color:var(--blue);font-weight:700;background:var(--blueSoft)}
+.calhead{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
+.caltitle{flex:1;text-align:center;font-weight:700;font-size:17px}
+.calnav{width:42px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:22px;cursor:pointer;color:var(--ink)}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);touch-action:pan-y}
+.calwd{text-align:center;font-size:11.5px;color:var(--muted);font-weight:700;padding:2px 0 4px}
+.calday{min-height:76px;border:0;border-radius:8px;background:var(--soft);padding:3px;display:flex;flex-direction:column;gap:2px;align-items:stretch;text-align:start;cursor:pointer;overflow:hidden;min-width:0;color:var(--ink);font:inherit}
+.calday.out{opacity:.38}
+.calday.marked{background:var(--amberSoft)}
+.calday.sel{outline:2px solid var(--blue);outline-offset:-2px}
+.dnum{font-size:12px;font-weight:700;align-self:flex-start;min-width:21px;text-align:center;line-height:21px;border-radius:99px}
+.calday.today .dnum{background:var(--blue);color:#fff}
+.cc{font-size:10px;line-height:1.3;border-radius:4px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;background:var(--blueSoft);color:var(--blue);font-weight:600}
+.cc.late{background:var(--redSoft);color:var(--red)}.cc.done{background:var(--greenSoft);color:var(--green);text-decoration:line-through}.cc.ms{background:var(--purpleSoft);color:var(--purple)}
+.cc.st{background:transparent;border:1px dashed currentColor;font-weight:500}
+.more{font-size:10px;color:var(--muted);padding-inline-start:2px}
+.mkline{display:flex;gap:6px;flex-wrap:wrap;margin:10px 2px 0}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:8px 4px 0}
+.legend span{display:flex;align-items:center;gap:4px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+@media(min-width:620px){.calday{min-height:98px}.cc{font-size:11px}}
 .hidden{display:none!important}
 bdi{unicode-bidi:isolate}
 </style>
@@ -110,7 +141,7 @@ bdi{unicode-bidi:isolate}
 <header>
   <div class="hrow">
     <div style="flex:1;min-width:0"><h1 id="title">צ׳קליסט פרויקט</h1><div class="sub" id="subtitle"></div></div>
-    <button class="iconbtn" id="openSettings" aria-label="הגדרות וגיבוי">⚙</button>
+    <button class="iconbtn" id="openMenu" aria-label="תפריט" aria-expanded="false">⋮</button>
   </div>
   <div class="stats">
     <button class="stat" data-go="all"><strong id="sPercent">0%</strong><span>התקדמות</span></button>
@@ -122,7 +153,8 @@ bdi{unicode-bidi:isolate}
 <main>
   <div class="tabs" role="tablist">
     <button role="tab" data-view="today" aria-selected="true">היום</button>
-    <button role="tab" data-view="all" aria-selected="false">חבילות עבודה</button>
+    <button role="tab" data-view="all" aria-selected="false">חבילות</button>
+    <button role="tab" data-view="cal" aria-selected="false">לוח שנה</button>
     <button role="tab" data-view="timeline" aria-selected="false">לפי תאריך</button>
   </div>
   <div id="updBanner" class="upd hidden"><span id="updText">גרסה חדשה מוכנה</span><button class="btn" id="updReload">רענון</button></div>
@@ -137,6 +169,27 @@ bdi{unicode-bidi:isolate}
 </main>
 <button class="fab" id="fab" aria-label="משימה חדשה">+</button>
 <div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastUndo">ביטול</button></div>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<nav class="drawer" id="drawer" aria-label="תפריט" aria-hidden="true">
+  <div class="dhead"><b id="dTitle">צ׳קליסט פרויקט</b><small id="dSub"></small></div>
+  <div class="dsec">תצוגה</div>
+  <button class="ditem" data-dview="today"><span class="ic">📋</span>היום</button>
+  <button class="ditem" data-dview="all"><span class="ic">🗂</span>חבילות עבודה</button>
+  <button class="ditem" data-dview="cal"><span class="ic">📅</span>לוח שנה חודשי</button>
+  <button class="ditem" data-dview="timeline"><span class="ic">🗓</span>רשימה לפי תאריך</button>
+  <div class="dsec">הוספה</div>
+  <button class="ditem" id="mAddTask"><span class="ic">➕</span>משימה חדשה</button>
+  <button class="ditem" id="mAddGroup"><span class="ic">📦</span>חבילת עבודה חדשה</button>
+  <div class="dsec">גיבוי וסנכרון</div>
+  <button class="ditem" id="mDrive"><span class="ic">☁</span><span>גיבוי לדרייב עכשיו<small id="mDriveState"></small></span></button>
+  <button class="ditem" id="mGcal"><span class="ic">🔄</span><span>סנכרון עם יומן Google<small id="mGcalState"></small></span></button>
+  <button class="ditem" id="mExport"><span class="ic">⬇</span>ייצוא גיבוי לקובץ</button>
+  <button class="ditem" id="mImport"><span class="ic">⬆</span><span>ייבוא קובץ<small>גיבוי, או עדכון לו״ז</small></span></button>
+  <div class="dsec">כללי</div>
+  <button class="ditem" id="openSettings"><span class="ic">⚙</span>הגדרות, התראות וגיבוי</button>
+  <button class="ditem" id="mUpdate"><span class="ic">⟳</span><span>בדיקת עדכונים<small id="mVer"></small></span></button>
+</nav>
 
 <dialog id="editor"><form class="sheet" id="editForm" method="dialog">
   <h2 id="edTitle">משימה</h2>
@@ -185,6 +238,12 @@ bdi{unicode-bidi:isolate}
     <div class="setrow"><div>תיקיית הגיבויים בדרייב</div><button class="btn" id="driveOpen">פתיחה</button></div>
     <div class="setrow"><div>ניתוק מהדרייב<small>הקבצים בדרייב נשארים</small></div><button class="btn" id="driveDisconnect" style="color:var(--red)">ניתוק</button></div>
   </div>
+  <h3 class="sh">📅 יומן Google</h3>
+  <p class="hint">המשימות מופיעות ביומן נפרד בשם „פרויקט גמר – צ׳קליסט" בחשבון Google שלך (עובר דרך הסקריפט של הדרייב).</p>
+  <div class="setrow"><div>סנכרון עכשיו<small id="gcalState"></small></div><button class="btn" id="gcalNow">סנכרון</button></div>
+  <div class="setrow"><div>סנכרון אוטומטי<small>מעדכן את היומן אחרי כל שינוי</small></div><input type="checkbox" id="setGcalAuto" style="width:22px;height:22px;accent-color:var(--green)"></div>
+  <div class="setrow"><div>מה להציג ביומן</div><select id="setGcalMode" style="max-width:55%;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:7px"><option value="deadline">יום היעד של כל משימה</option><option value="range">כל טווח המשימה (התחלה–יעד)</option></select></div>
+  <div class="setrow"><div>פתיחת יומן Google</div><button class="btn" id="gcalOpen">פתיחה</button></div>
   <h3 class="sh">גיבוי לקובץ</h3>
   <div class="setrow"><div>ייצוא גיבוי<small id="lastBackup"></small></div><button class="btn" id="doBackup">ייצוא</button></div>
   <div class="setrow"><div>ייבוא גיבוי<small>מחליף את הרשימה הנוכחית (תומך גם בגיבויים מהגרסה הקודמת)</small></div><button class="btn" id="doRestore">ייבוא</button></div>
@@ -207,7 +266,7 @@ bdi{unicode-bidi:isolate}
 /* ---------- Initial data (from the ProjectLibre plan) ---------- */
 const PD=window.PROJECT_DATA||{};
 const INITIAL=Array.isArray(PD.initial)?PD.initial:[];
-const DEFAULT_SETTINGS={title:PD.title||"צ׳קליסט פרויקט",digest:true,digestTime:"08:00",msAuto:true,lastBackup:null,tab:"today"};
+const DEFAULT_SETTINGS={title:PD.title||"צ׳קליסט פרויקט",digest:true,digestTime:"08:00",msAuto:true,lastBackup:null,tab:"today",gcalAuto:true,gcalMode:"deadline",marks:Array.isArray(PD.marks)?PD.marks:[],patches:[]};
 
 /* ---------- Native bridge (Capacitor) – falls back gracefully in a browser ---------- */
 const Cap=window.Capacitor;
@@ -274,7 +333,8 @@ function renderHeader(){
   const daysLeft=last?Math.ceil((new Date(last+"T12:00")-new Date(t+"T12:00"))/864e5):0;
   $("subtitle").textContent=DAYS[new Date().getDay()]+", "+fmt(t)+(daysLeft>0?" · "+daysLeft+" ימים לסיום":"");
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.view===view));
-  $("tools").classList.toggle("hidden",view==="today");
+  $("tools").classList.toggle("hidden",view==="today"||view==="cal");
+  document.querySelectorAll("[data-dview]").forEach(b=>b.setAttribute("aria-current",b.dataset.dview===view));
   renderBackupWarn();
 }
 function renderBackupWarn(){
@@ -285,7 +345,7 @@ function renderBackupWarn(){
   const lb=settings.lastBackup;
   const days=lb?Math.floor((Date.now()-new Date(lb))/864e5):null;
   const changed=snapshot()!==JSON.stringify(INITIAL);
-  if(changed&&(days===null||days>=7)){const b=el("div","warn");b.append(el("span","",days===null?"אין עדיין גיבוי. מומלץ לחבר גיבוי אוטומטי לדרייב (⚙).":"הגיבוי האחרון לפני "+days+" ימים."));const btn=el("button","btn","הגדרה");btn.onclick=()=>{renderSettings();$("settings").showModal()};b.append(btn);w.append(b)}
+  if(changed&&(days===null||days>=7)){const b=el("div","warn");b.append(el("span","",days===null?"אין עדיין גיבוי. מומלץ לחבר גיבוי אוטומטי לדרייב (⚙).":"הגיבוי האחרון לפני "+days+" ימים."));const btn=el("button","btn","הגדרה");btn.onclick=openSettingsDlg;b.append(btn);w.append(b)}
 }
 function checkbox(n){
   const a=leaves(n),cb=el("input","cb");cb.type="checkbox";
@@ -349,6 +409,7 @@ function section(root,title,items,opts={}){
 }
 function renderToday(){
   const root=$("view");root.replaceChildren();const t=today(),w=addDays(t,7);
+  const mk=marksOn(t);if(mk.length){const m=el("div","mkline");mk.forEach(x=>m.append(el("span","pill rem","📌 "+x.label)));root.append(m)}
   const a=allLeaves();const open=a.filter(n=>!n.done);
   const late=open.filter(n=>n.end<t).sort((x,y)=>x.end.localeCompare(y.end));
   const dueToday=open.filter(n=>n.end===t);
@@ -368,16 +429,16 @@ function renderTimeline(){
   for(const [k,list] of byMonth){const [y,m]=k.split("-");section(root,M[+m-1]+" "+y+" · "+list.filter(x=>x.done).length+" הושלמו",list)}
   if(!items.length)root.append(emptyBox("אין תוצאות","נסה חיפוש או סינון אחר."));
 }
-function render(){renderHeader();if(!data.length){const r=$("view");r.replaceChildren(emptyBox("אין עדיין נתונים","פתח ⚙ כדי לשחזר מהדרייב, לייבא קובץ גיבוי, או להוסיף חבילת עבודה."));return}if(view==="today")renderToday();else if(view==="timeline")renderTimeline();else renderAll()}
+function render(){renderHeader();if(!data.length){const r=$("view");r.replaceChildren(emptyBox("אין עדיין נתונים","פתח את התפריט ⋮ ← הגדרות כדי לשחזר מהדרייב, או ייבא קובץ גיבוי."));return}if(view==="cal"){renderCalendar();return}if(view==="today")renderToday();else if(view==="timeline")renderTimeline();else renderAll()}
 
 /* ---------- Undo toast ---------- */
-function commit(msg,before){save();markDirty();render();if(before){undoStack=before;showToast(msg,true)}else showToast(msg,false)}
+function commit(msg,before){save();markDirty();scheduleGcal();render();if(before){undoStack=before;showToast(msg,true)}else showToast(msg,false)}
 function showToast(msg,undo){$("toastText").textContent=msg;$("toastUndo").classList.toggle("hidden",!undo);$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),undo?5000:2500)}
 $("toastUndo").onclick=()=>{if(!undoStack)return;data=JSON.parse(undoStack);undoStack=null;$("toast").classList.remove("show");save();render()};
 
 /* ---------- Editor ---------- */
 function fillParents(sel){const s=$("edParent");s.replaceChildren();data.forEach(g=>{const o=el("option","",g.name);o.value=g.id;s.append(o)});if(sel)s.value=sel}
-function openEditor(mode,n=null){
+function openEditor(mode,n=null,preset=null){
   const isGroup=mode==="group"||(mode==="edit"&&data.includes(n));
   editCtx={mode,n,isGroup};
   const hasKids=mode==="edit"&&n.children.length>0;
@@ -386,7 +447,7 @@ function openEditor(mode,n=null){
   if(mode==="fab")fillParents((data.find(g=>state(g)[0]==="active")||data[0]||{}).id);
   const t=today();
   $("edName").value=mode==="edit"?n.name:"";
-  $("edStart").value=mode==="edit"?n.start:t;$("edEnd").value=mode==="edit"?n.end:addDays(t,4);
+  $("edStart").value=mode==="edit"?n.start:preset||t;$("edEnd").value=mode==="edit"?n.end:preset||addDays(t,4);
   $("edNote").value=mode==="edit"?n.note||"":"";$("edMs").checked=mode==="edit"&&!!n.milestone;$("edRem").value=mode==="edit"?n.reminder||"":"";
   $("edTaskOnly").classList.toggle("hidden",isGroup||hasKids);
   $("edDel").classList.toggle("hidden",mode!=="edit");$("edAddSub").classList.toggle("hidden",mode!=="edit"||isGroup);$("edCal").classList.toggle("hidden",isGroup);
@@ -466,19 +527,44 @@ async function exportBackup(){
 }
 $("doBackup").onclick=exportBackup;
 $("doRestore").onclick=()=>$("file").click();
+
+/* ---------- Schedule patches (merge updates into the existing list, keeping ✓ / notes / reminders) ---------- */
+function isPatch(d){return!!d&&d.type==="project-checklist-patch"&&Array.isArray(d.ops)}
+function fixDates(n){if(!n.children||!n.children.length)return;n.children.forEach(fixDates);n.start=n.children.map(c=>c.start).sort()[0];n.end=n.children.map(c=>c.end).sort().pop()}
+function applyPatch(p){
+  let upd=0,add=0;
+  for(const op of p.ops){
+    if(op.op==="update"){const r=find(op.id);if(r){const set={...op.set};if(set.note&&r.n.note&&r.n.note!==set.note)set.note=r.n.note.includes(set.note)?r.n.note:r.n.note+"\n"+set.note;Object.assign(r.n,set);upd++}}
+    else if(op.op==="add"){if(find(op.task.id))continue;const pr=find(op.parent);if(!pr)continue;
+      const x={children:[],done:false,note:"",reminder:"",milestone:false,...op.task};const arr=pr.n.children;
+      const i=op.after?arr.findIndex(c=>c.id===op.after):-1;if(i>=0)arr.splice(i+1,0,x);else arr.push(x);add++}
+    else if(op.op==="marks"){settings.marks=op.marks}
+  }
+  data.forEach(fixDates);settings.patches=[...new Set([...(settings.patches||[]),p.id])];return{upd,add};
+}
+function importPatch(p){
+  const again=(settings.patches||[]).includes(p.id);
+  const u=p.ops.filter(o=>o.op==="update").length,a=p.ops.filter(o=>o.op==="add").length;
+  const msg=(p.title||"עדכון לו״ז")+"\n\n"+(p.summary?p.summary+"\n\n":"")+"• "+u+" משימות יעודכנו (תאריכים/הערות)\n• "+a+" משימות חדשות יתווספו\n\nהסימונים ✓, ההערות והתזכורות שלך נשמרים."+(again?"\n\n⚠ העדכון הזה כבר הוחל בעבר.":"")+"\n\nלהחיל?";
+  if(!confirm(msg))return;const before=snapshot();const r=applyPatch(p);
+  if(!valid(data)){data=JSON.parse(before);showToast("העדכון לא תקין ולא הוחל",false);return}
+  if($("settings").open)$("settings").close();commit("הלו״ז עודכן: "+r.upd+" עודכנו, "+r.add+" נוספו",before);
+}
 $("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;
-  try{const d=JSON.parse(await f.text());if(!valid(d.data))throw Error();
-    if(confirm("הגיבוי יחליף את הרשימה הנוכחית. להמשיך?")){const before=snapshot();data=normalize(d.data);opened=new Set(d.opened||[]);if(d.settings)settings={...settings,...d.settings,lastBackup:settings.lastBackup};$("settings").close();commit("הגיבוי נטען",before)}}
+  try{const d=JSON.parse(await f.text());
+    if(isPatch(d)){importPatch(d);return}
+    if(!valid(d.data))throw Error();
+    if(confirm("הגיבוי יחליף את הרשימה הנוכחית. להמשיך?")){const before=snapshot();data=normalize(d.data);opened=new Set(d.opened||[]);if(d.settings)settings={...settings,...d.settings,lastBackup:settings.lastBackup};if($("settings").open)$("settings").close();commit("הגיבוי נטען",before)}}
   catch(e){alert("לא ניתן לקרוא את הגיבוי. יש לבחור קובץ JSON שנוצר באפליקציה (או בגרסת ה־HTML הקודמת).")}
   finally{$("file").value=""}};
 
 /* ---------- Settings ---------- */
 function renderSettings(){
   $("setDigest").checked=settings.digest;$("setDigestTime").value=settings.digestTime;$("setMs").checked=settings.msAuto;$("setTitle").value=settings.title;
-  renderDriveState();renderVersion();
+  renderDriveState();renderVersion();renderGcalState();$("setGcalAuto").checked=!!settings.gcalAuto;$("setGcalMode").value=settings.gcalMode||"deadline";
   $("lastBackup").textContent=settings.lastBackup?"גיבוי אחרון: "+fmt(ymd(new Date(settings.lastBackup))):"עדיין לא בוצע גיבוי";refreshNotifState();
 }
-$("openSettings").onclick=()=>{renderSettings();$("settings").showModal()};
+$("openSettings").onclick=()=>{closeMenu();openSettingsDlg()};
 $("closeSettings").onclick=()=>$("settings").close();
 $("setDigest").onchange=async e=>{settings.digest=e.target.checked;if(settings.digest)await notifPermission(true);save();refreshNotifState()};
 $("setDigestTime").onchange=e=>{if(e.target.value){settings.digestTime=e.target.value;save()}};
@@ -494,15 +580,15 @@ async function loadDrive(){let raw=null;try{if(PREF)raw=(await PREF.get({key:DKE
 function saveDrive(){const s=JSON.stringify(drive);try{localStorage.setItem(DKEY,s)}catch(e){}if(PREF)PREF.set({key:DKEY,value:s}).catch(()=>{})}
 function randKey(){const b=new Uint8Array(24);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function when(iso){const d=new Date(iso),ds=ymd(d),t=today();const hm=pad(d.getHours())+":"+pad(d.getMinutes());return(ds===t?"היום":ds===addDays(t,-1)?"אתמול":fmt(ds))+" ב־"+hm}
-async function postJSON(url,obj){
-  if(HTTP){const r=await HTTP.post({url,headers:{"Content-Type":"application/json"},data:obj,responseType:"json",connectTimeout:15000,readTimeout:40000});
+async function postJSON(url,obj,timeout=40000){
+  if(HTTP){const r=await HTTP.post({url,headers:{"Content-Type":"application/json"},data:obj,responseType:"json",connectTimeout:15000,readTimeout:timeout});
     if(r.status<200||r.status>=300)throw Error("HTTP "+r.status);return typeof r.data==="string"?JSON.parse(r.data):r.data}
   const res=await fetch(url,{method:"POST",body:JSON.stringify(obj),headers:{"Content-Type":"text/plain;charset=utf-8"},redirect:"follow"});
   if(!res.ok)throw Error("HTTP "+res.status);return JSON.parse(await res.text());
 }
-async function callDrive(action,extra={},cfg=drive){
+async function callDrive(action,extra={},cfg=drive,timeout){
   let d;
-  try{d=await postJSON(cfg.url,{key:cfg.key,action,...extra})}
+  try{d=await postJSON(cfg.url,{key:cfg.key,action,...extra},timeout)}
   catch(e){const m=String(e&&e.message||e);throw Error(/JSON|Unexpected|token|parse/i.test(m)?"התשובה מהסקריפט לא תקינה. ודא שבפריסה נבחר Who has access: Anyone":/HTTP 4/.test(m)?"הכתובת לא נמצאה – ודא שהעתקת את כתובת ה-Web app המלאה":"אין חיבור לאינטרנט, או שהכתובת שגויה")}
   if(!d||!d.ok)throw Error(d&&d.error==="unauthorized"?"הסקריפט כבר מחובר למכשיר אחר. השתמש ב״קוד חיבור״ מהמכשיר הראשון":(d&&d.error)||"שגיאה לא ידועה מהסקריפט");
   return d;
@@ -585,6 +671,99 @@ $("checkUpd").onclick=async()=>{
   else showToast("הבדיקה נכשלה: "+r.error,false);
 };
 
+/* ---------- Monthly calendar ---------- */
+const MONTHS=["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+let calMonth=null,calSel=null;
+function marksOn(ds){return(settings.marks||[]).filter(m=>m.start<=ds&&ds<=(m.end||m.start))}
+function shiftMonth(k){const[y,m]=calMonth.split("-").map(Number);const d=new Date(y,m-1+k,1);calMonth=d.getFullYear()+"-"+pad(d.getMonth()+1);render()}
+function renderCalendar(){
+  const root=$("view");root.replaceChildren();const t=today();
+  if(!calMonth)calMonth=t.slice(0,7);if(!calSel)calSel=t;
+  const[Y,M]=calMonth.split("-").map(Number);
+  const head=el("div","calhead");
+  const prev=el("button","calnav","›");prev.setAttribute("aria-label","החודש הקודם");prev.onclick=()=>shiftMonth(-1);
+  const next=el("button","calnav","‹");next.setAttribute("aria-label","החודש הבא");next.onclick=()=>shiftMonth(1);
+  const tb=el("button","btn","היום");tb.style.padding="8px 12px";tb.onclick=()=>{calMonth=t.slice(0,7);calSel=t;render()};
+  head.append(prev,el("div","caltitle",MONTHS[M-1]+" "+Y),next,tb);root.append(head);
+  const byEnd=new Map(),byStart=new Map(),push=(m,k,v)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(v)};
+  allLeaves().forEach(n=>{push(byEnd,n.end,n);if(n.start!==n.end)push(byStart,n.start,n)});
+  const grid=el("div","calgrid");["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"].forEach(d=>grid.append(el("div","calwd",d)));
+  const off=new Date(Y,M-1,1).getDay(),days=new Date(Y,M,0).getDate(),cells=Math.ceil((off+days)/7)*7;
+  for(let i=0;i<cells;i++){
+    const d=new Date(Y,M-1,1+i-off),ds=ymd(d),inM=d.getMonth()===M-1;
+    const c=el("button","calday"+(inM?"":" out")+(ds===t?" today":"")+(ds===calSel?" sel":""));c.type="button";
+    c.append(el("span","dnum",String(d.getDate())));
+    const mk=marksOn(ds);if(mk.length){c.classList.add("marked");c.title=mk.map(m=>m.label).join(" · ")}
+    const items=[...(byEnd.get(ds)||[]).map(n=>[n,0]),...(byStart.get(ds)||[]).map(n=>[n,1])];
+    items.sort((a,b)=>a[1]-b[1]||(b[0].milestone-a[0].milestone));
+    items.slice(0,3).forEach(([n,st])=>{const s=complete(n)?"done":state(n)[0];c.append(el("span","cc "+(n.milestone&&s!=="done"?"ms":s)+(st?" st":""),(st?"▶ ":n.milestone?"◆ ":"")+n.name))});
+    if(items.length>3)c.append(el("span","more","+"+(items.length-3)+" נוספות"));
+    c.setAttribute("aria-label",fmt(ds)+(items.length?", "+items.length+" משימות":""));
+    c.onclick=()=>{calSel=ds;if(!inM)calMonth=ds.slice(0,7);render()};grid.append(c);
+  }
+  let x0=null;grid.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+  grid.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)shiftMonth(dx>0?1:-1)});
+  root.append(grid);
+  const lg=el("div","legend");[["var(--blueSoft)","יעד"],["var(--purpleSoft)","◆ אבן דרך"],["var(--redSoft)","באיחור"],["var(--greenSoft)","הושלם"],["var(--amberSoft)","מבחנים/חופשה"]].forEach(([c,l])=>{const s=el("span");const i=el("i");i.style.background=c;s.append(i,l);lg.append(s)});
+  const lg2=el("span","","▶ = תחילת משימה");lg.append(lg2);root.append(lg);
+  // selected day details
+  const sd=calSel,dd=new Date(sd+"T12:00"),open=allLeaves();
+  const due=open.filter(n=>n.end===sd),starts=open.filter(n=>n.start===sd&&n.end!==sd),during=open.filter(n=>n.start<sd&&n.end>sd&&!complete(n));
+  const h=el("div","section-title");h.append(el("span","","יום "+DAYS[dd.getDay()]+", "+fmt(sd)));
+  const add=el("button","lbtn","+ משימה ביום זה");add.onclick=()=>openEditor(data.length?"fab":"group",null,sd);h.append(add);root.append(h);
+  const mk=marksOn(sd);if(mk.length){const m=el("div","mkline");mk.forEach(x=>m.append(el("span","pill rem","📌 "+x.label)));root.append(m)}
+  section(root,"📌 יעד ביום זה",due);section(root,"▶ מתחילות ביום זה",starts);section(root,"⏳ בביצוע",during);
+  if(!due.length&&!starts.length&&!during.length){const e=el("div","empty");e.style.padding="14px";e.textContent="אין משימות ביום זה.";root.append(e)}
+}
+
+/* ---------- Google Calendar sync (through the user's Apps Script) ---------- */
+let gcalBusy=false,gcalT=null;
+function gcalItems(){return allLeaves().map(n=>{const g=groupOf(n.id);return{id:n.id,title:n.name,start:n.start,end:n.end,done:!!n.done,milestone:!!n.milestone,group:g?g.name:"",note:n.note||""}})}
+function gcalHash(){const s=JSON.stringify([settings.gcalMode||"deadline",gcalItems()]);return hashId(s)+":"+s.length}
+function scheduleGcal(){if(settings.gcalAuto&&drive.url&&drive.gcalLast){clearTimeout(gcalT);gcalT=setTimeout(()=>gcalSync(false),20000)}}
+async function gcalSync(manual=false){
+  if(!drive.url){if(manual){showToast("קודם צריך לחבר את הגיבוי לדרייב (⋮ ← הגדרות)",false)}return}
+  if(gcalBusy){if(manual)showToast("סנכרון היומן כבר רץ…",false);return}
+  const h=gcalHash();if(!manual&&h===drive.gcalHash)return;
+  gcalBusy=true;renderGcalState();if(manual)showToast("מסנכרן ליומן Google… בפעם הראשונה זה יכול לקחת 1–2 דקות",false);
+  try{const d=await callDrive("calendar",{items:gcalItems(),mode:settings.gcalMode||"deadline"},drive,300000);
+    drive.gcalHash=h;drive.gcalLast=new Date().toISOString();drive.gcalErr="";saveDrive();
+    if(manual){const p=[];if(d.added)p.push(d.added+" נוספו");if(d.updated)p.push(d.updated+" עודכנו");if(d.removed)p.push(d.removed+" נמחקו");showToast("יומן Google עודכן ✓ "+(p.length?"("+p.join(", ")+")":"(ללא שינויים)"),false)}
+  }catch(e){const m=/unknown-action/.test(e.message)?"צריך לעדכן את הסקריפט בגוגל לגרסה החדשה (ראה הוראות)":/permission|authoriz|הרשא/i.test(e.message)?"לסקריפט חסרה הרשאה ליומן – הרץ setup ופרוס גרסה חדשה":e.message;
+    drive.gcalErr=m;saveDrive();if(manual)showToast("סנכרון היומן נכשל: "+m,false)}
+  finally{gcalBusy=false;renderGcalState()}
+}
+function renderGcalState(){
+  const txt=gcalBusy?"מסנכרן…":drive.gcalErr?"⚠ "+drive.gcalErr:drive.gcalLast?"סונכרן "+when(drive.gcalLast):drive.url?"עוד לא סונכרן":"נדרש חיבור לדרייב";
+  if($("gcalState"))$("gcalState").textContent=txt;if($("mGcalState"))$("mGcalState").textContent=txt;
+}
+$("gcalNow").onclick=()=>gcalSync(true);
+$("setGcalAuto").onchange=e=>{settings.gcalAuto=e.target.checked;save()};
+$("setGcalMode").onchange=e=>{settings.gcalMode=e.target.value;save();if(drive.gcalLast)gcalSync(true)};
+$("gcalOpen").onclick=()=>openExternal("https://calendar.google.com/calendar/r/month");
+
+/* ---------- Side menu ---------- */
+function openMenu(){
+  $("dTitle").textContent=settings.title;$("dSub").textContent=$("sPercent").textContent+" הושלמו · "+$("sCount").textContent+" משימות";
+  $("mDriveState").textContent=drive.url?(drive.lastErr?"⚠ "+drive.lastErr:drive.lastOk?"גובה "+when(drive.lastOk):"מחובר"):"לא מחובר – לחץ לחיבור";
+  const b=SHELL?SHELL.build:1;$("mVer").textContent="גרסה "+b;renderGcalState();
+  $("drawer").classList.add("open");$("drawerBg").classList.add("open");$("drawer").setAttribute("aria-hidden","false");$("openMenu").setAttribute("aria-expanded","true");
+}
+function closeMenu(){$("drawer").classList.remove("open");$("drawerBg").classList.remove("open");$("drawer").setAttribute("aria-hidden","true");$("openMenu").setAttribute("aria-expanded","false")}
+const menuOpen=()=>$("drawer").classList.contains("open");
+function openSettingsDlg(){renderSettings();$("settings").showModal()}
+$("openMenu").onclick=()=>menuOpen()?closeMenu():openMenu();
+$("drawerBg").onclick=closeMenu;
+document.querySelectorAll("[data-dview]").forEach(b=>b.onclick=()=>{closeMenu();view=b.dataset.dview;settings.tab=view;save();render();window.scrollTo({top:0})});
+$("mAddTask").onclick=()=>{closeMenu();openEditor(data.length?"fab":"group")};
+$("mAddGroup").onclick=()=>{closeMenu();openEditor("group")};
+$("mDrive").onclick=()=>{closeMenu();if(drive.url)driveBackup(true);else openSettingsDlg()};
+$("mGcal").onclick=()=>{closeMenu();gcalSync(true)};
+$("mExport").onclick=()=>{closeMenu();exportBackup()};
+$("mImport").onclick=()=>{closeMenu();$("file").click()};
+$("mUpdate").onclick=()=>{closeMenu();$("checkUpd").click()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&menuOpen())closeMenu()});
+
 /* ---------- Navigation ---------- */
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{view=b.dataset.view;settings.tab=view;save();render();window.scrollTo({top:0})});
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{view="all";settings.tab=view;$("filter").value=b.dataset.go;save();render()});
@@ -592,7 +771,7 @@ $("q").oninput=render;$("filter").onchange=render;
 $("fab").onclick=()=>openEditor(data.length?"fab":"group");
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){render();syncNotifications();syncCheck(true)}else if(drive.dirty){clearTimeout(driveT);driveBackup(false)}});
 setInterval(()=>{if(!document.hidden)renderHeader()},60000);
-if(APP){APP.addListener("backButton",()=>{const d=[...document.querySelectorAll("dialog[open]")];if(d.length){d.forEach(x=>x.close());return}if(view!=="today"){view="today";settings.tab=view;save();render();return}APP.exitApp()})}
+if(APP){APP.addListener("backButton",()=>{if(menuOpen()){closeMenu();return}const d=[...document.querySelectorAll("dialog[open]")];if(d.length){d.forEach(x=>x.close());return}if(view!=="today"){view="today";settings.tab=view;save();render();return}APP.exitApp()})}
 if(LN){LN.addListener("localNotificationActionPerformed",ev=>{const id=ev&&ev.notification&&ev.notification.extra&&ev.notification.extra.taskId;view="today";render();if(id){const r=find(id);if(r)openEditor("edit",r.n)}})}
 
 (async()=>{await load();await loadDrive();render();if(window.__shell)window.__shell.booted();
